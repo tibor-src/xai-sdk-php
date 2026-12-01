@@ -6,14 +6,20 @@ namespace TiborSrc\XaiSdkPhp;
 
 final class Env
 {
+    /** `XAI_API_KEY` is checked first, then `GROK_API_KEY`. An empty value counts as unset. */
     public static function apiKey(): ?string
     {
-        $key = getenv('XAI_API_KEY');
-        if (! is_string($key) || $key === '') {
-            $key = $_ENV['XAI_API_KEY'] ?? $_SERVER['XAI_API_KEY'] ?? null;
+        foreach (['XAI_API_KEY', 'GROK_API_KEY'] as $name) {
+            $key = getenv($name);
+            if (! is_string($key) || $key === '') {
+                $key = $_ENV[$name] ?? $_SERVER[$name] ?? null;
+            }
+            if (is_string($key) && $key !== '') {
+                return $key;
+            }
         }
 
-        return is_string($key) && $key !== '' ? $key : null;
+        return null;
     }
 
     public static function debugEnabled(): bool

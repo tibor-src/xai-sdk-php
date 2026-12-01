@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use TiborSrc\XaiSdkPhp\Grok;
 use TiborSrc\XaiSdkPhp\Http\HeaderBag;
 use TiborSrc\XaiSdkPhp\Http\HttpRequest;
 use TiborSrc\XaiSdkPhp\Http\HttpResponse;
@@ -97,6 +98,74 @@ function mockClient(callable $handler, array $opts = []): array
     };
     $client = new SpaceXAI(array_merge([
         'apiKey' => 'k',
+        'maxRetries' => 0,
+        'fetch' => $fetch,
+    ], $opts));
+
+    return [$client, $capture];
+}
+
+/**
+ * Sets or clears both API key variables so a key in the shell cannot change a result.
+ *
+ * @param array{XAI_API_KEY?: string, GROK_API_KEY?: string} $keys
+ * @return callable(): void
+ */
+function stubApiKeys(array $keys = []): callable
+{
+    $names = ['XAI_API_KEY', 'GROK_API_KEY'];
+    $previous = [];
+    foreach ($names as $name) {
+        $getenv = getenv($name);
+        $previous[$name] = [
+            'getenv' => $getenv === false ? null : $getenv,
+            'getenvSet' => $getenv !== false,
+            'env' => $_ENV[$name] ?? null,
+            'envSet' => array_key_exists($name, $_ENV),
+            'server' => $_SERVER[$name] ?? null,
+            'serverSet' => array_key_exists($name, $_SERVER),
+        ];
+        if (array_key_exists($name, $keys)) {
+            putenv($name . '=' . $keys[$name]);
+            $_ENV[$name] = $keys[$name];
+            $_SERVER[$name] = $keys[$name];
+        } else {
+            putenv($name);
+            unset($_ENV[$name], $_SERVER[$name]);
+        }
+    }
+
+    return static function () use ($names, $previous): void {
+        foreach ($names as $name) {
+            $prev = $previous[$name];
+            if ($prev['getenvSet']) {
+                putenv($name . '=' . $prev['getenv']);
+            } else {
+                putenv($name);
+            }
+            if ($prev['envSet']) {
+                $_ENV[$name] = $prev['env'];
+            } else {
+                unset($_ENV[$name]);
+            }
+            if ($prev['serverSet']) {
+                $_SERVER[$name] = $prev['server'];
+            } else {
+                unset($_SERVER[$name]);
+            }
+        }
+    };
+}
+
+function envClient(callable $handler, array $opts = []): array
+{
+    $capture = new Capture();
+    $fetch = function (HttpRequest $request) use ($capture, $handler): HttpResponse {
+        $capture->requests[] = $request;
+
+        return $handler($request, count($capture->requests));
+    };
+    $client = new Grok(array_merge([
         'maxRetries' => 0,
         'fetch' => $fetch,
     ], $opts));

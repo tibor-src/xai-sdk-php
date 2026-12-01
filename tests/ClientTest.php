@@ -5,6 +5,8 @@ declare(strict_types=1);
 use TiborSrc\XaiSdkPhp\APIConnectionError;
 use TiborSrc\XaiSdkPhp\APIProtocolError;
 use TiborSrc\XaiSdkPhp\AuthenticationError;
+use TiborSrc\XaiSdkPhp\Env;
+use TiborSrc\XaiSdkPhp\Grok;
 use TiborSrc\XaiSdkPhp\Http\AbortController;
 use TiborSrc\XaiSdkPhp\Http\Blob;
 use TiborSrc\XaiSdkPhp\Http\ChunkSource;
@@ -26,17 +28,14 @@ use function TiborSrc\XaiSdkPhp\codeExecution;
 use function TiborSrc\XaiSdkPhp\webSearch;
 
 it('requires an api key', function () {
-    $previous = getenv('XAI_API_KEY');
-    putenv('XAI_API_KEY');
-    unset($_ENV['XAI_API_KEY'], $_SERVER['XAI_API_KEY']);
+    $restore = stubApiKeys();
 
     try {
-        expect(fn () => new SpaceXAI())->toThrow(RuntimeException::class, 'SpaceXSI: apiKey is missing (set XAI_API_KEY or pass apiKey)');
-        expect(fn () => new SpaceXSI())->toThrow(RuntimeException::class, 'SpaceXSI: apiKey is missing (set XAI_API_KEY or pass apiKey)');
+        expect(fn () => new SpaceXAI())->toThrow(RuntimeException::class, 'SpaceXSI: apiKey is missing (set XAI_API_KEY or GROK_API_KEY, or pass apiKey)');
+        expect(fn () => new SpaceXSI())->toThrow(RuntimeException::class, 'SpaceXSI: apiKey is missing (set XAI_API_KEY or GROK_API_KEY, or pass apiKey)');
+        expect(fn () => new Grok())->toThrow(RuntimeException::class, 'SpaceXSI: apiKey is missing (set XAI_API_KEY or GROK_API_KEY, or pass apiKey)');
     } finally {
-        if (is_string($previous) && $previous !== '') {
-            putenv('XAI_API_KEY=' . $previous);
-        }
+        $restore();
     }
 });
 
@@ -59,8 +58,8 @@ it('defaults store to false and streams a create that omits stream', function ()
     expect($captured->requests[0]->json()['include'])->toBe(['reasoning.encrypted_content']);
     expect($captured->requests[0]->json()['stream'])->toBeTrue();
     expect($captured->requests[0]->headers->get('accept'))->toBe('text/event-stream');
-    expect($captured->requests[0]->headers->get('user-agent'))->toBe('xai-sdk/0.2.11.1 (php)');
-    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.11.1');
+    expect($captured->requests[0]->headers->get('user-agent'))->toBe('xai-sdk/0.2.12 (php)');
+    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.12');
     expect($captured->requests[0]->headers->get('authorization'))->toBe('Bearer k');
 });
 
@@ -120,7 +119,7 @@ it('keeps a caller user agent and overwrites sdk attribution', function () {
     ]);
 
     expect($captured->requests[0]->headers->get('user-agent'))->toBe('curl/8');
-    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.11.1');
+    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.12');
     expect($captured->requests[0]->headers->get('xai-sdk-language'))->toBe('php/' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION);
 });
 
@@ -930,6 +929,122 @@ it('lists the realtime voice model ids added in 0.2.4', function () {
         'grok-voice-think-fast-2.0',
     ]);
     expect(\TiborSrc\XaiSdkPhp\KNOWN_TRANSCRIPTION_MODEL_IDS)->toContain('grok-voice-transcribe-1.0');
+});
+
+it('keeps Grok as an alias of SpaceXSI', function () {
+    [$client] = mockClient(fn () => jsonResponse(completedResponse()));
+    $grok = new Grok([
+        'apiKey' => 'k',
+        'maxRetries' => 0,
+        'fetch' => fn () => jsonResponse(completedResponse()),
+    ]);
+
+    expect($grok)->toBeInstanceOf(SpaceXSI::class);
+    expect($grok)->toBeInstanceOf(SpaceXAI::class);
+    expect($grok)->toBeInstanceOf(Grok::class);
+    expect($client)->toBeInstanceOf(Grok::class);
+    expect($grok->responses->create([
+        'model' => 'grok-4.6',
+        'input' => 'hi',
+        'stream' => false,
+    ])->toText())->toBe('Hello world');
+});
+
+it('reads XAI_API_KEY from the environment', function () {
+    $restore = stubApiKeys(['XAI_API_KEY' => 'xai-env-key']);
+
+    try {
+        expect(Env::apiKey())->toBe('xai-env-key');
+        [$client, $captured] = envClient(fn () => jsonResponse(completedResponse()));
+        $client->responses->create([
+            'model' => 'grok-4.6',
+            'input' => 'hi',
+            'stream' => false,
+        ]);
+        expect($captured->requests[0]->headers->get('authorization'))->toBe('Bearer xai-env-key');
+    } finally {
+        $restore();
+    }
+});
+
+it('reads GROK_API_KEY when XAI_API_KEY is not set', function () {
+    $restore = stubApiKeys(['GROK_API_KEY' => 'grok-env-key']);
+
+    try {
+        expect(Env::apiKey())->toBe('grok-env-key');
+        [$client, $captured] = envClient(fn () => jsonResponse(completedResponse()));
+        $client->responses->create([
+            'model' => 'grok-4.6',
+            'input' => 'hi',
+            'stream' => false,
+        ]);
+        expect($captured->requests[0]->headers->get('authorization'))->toBe('Bearer grok-env-key');
+    } finally {
+        $restore();
+    }
+});
+
+it('prefers XAI_API_KEY when both environment keys are set', function () {
+    $restore = stubApiKeys(['XAI_API_KEY' => 'xai-env-key', 'GROK_API_KEY' => 'grok-env-key']);
+
+    try {
+        expect(Env::apiKey())->toBe('xai-env-key');
+        [$client, $captured] = envClient(fn () => jsonResponse(completedResponse()));
+        $client->responses->create([
+            'model' => 'grok-4.6',
+            'input' => 'hi',
+            'stream' => false,
+        ]);
+        expect($captured->requests[0]->headers->get('authorization'))->toBe('Bearer xai-env-key');
+    } finally {
+        $restore();
+    }
+});
+
+it('falls back to GROK_API_KEY when XAI_API_KEY is empty', function () {
+    $restore = stubApiKeys(['XAI_API_KEY' => '', 'GROK_API_KEY' => 'grok-env-key']);
+
+    try {
+        expect(Env::apiKey())->toBe('grok-env-key');
+        [$client, $captured] = envClient(fn () => jsonResponse(completedResponse()));
+        $client->responses->create([
+            'model' => 'grok-4.6',
+            'input' => 'hi',
+            'stream' => false,
+        ]);
+        expect($captured->requests[0]->headers->get('authorization'))->toBe('Bearer grok-env-key');
+    } finally {
+        $restore();
+    }
+});
+
+it('treats an empty GROK_API_KEY as unset', function () {
+    $restore = stubApiKeys(['GROK_API_KEY' => '']);
+
+    try {
+        expect(Env::apiKey())->toBeNull();
+        expect(fn () => new Grok())->toThrow(RuntimeException::class, 'SpaceXSI: apiKey is missing (set XAI_API_KEY or GROK_API_KEY, or pass apiKey)');
+    } finally {
+        $restore();
+    }
+});
+
+it('prefers the apiKey option to both environment variables', function () {
+    $restore = stubApiKeys(['XAI_API_KEY' => 'xai-env-key', 'GROK_API_KEY' => 'grok-env-key']);
+
+    try {
+        [$client, $captured] = envClient(fn () => jsonResponse(completedResponse()), [
+            'apiKey' => 'option-key',
+        ]);
+        $client->responses->create([
+            'model' => 'grok-4.6',
+            'input' => 'hi',
+            'stream' => false,
+        ]);
+        expect($captured->requests[0]->headers->get('authorization'))->toBe('Bearer option-key');
+    } finally {
+        $restore();
+    }
 });
 
 it('keeps SpaceXAI as an alias of SpaceXSI and caps timeouts at 24 hours', function () {

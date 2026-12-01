@@ -18,7 +18,7 @@ use TiborSrc\XaiSdkPhp\Resources\VoiceResource;
 /**
  * Client for the SpaceXSI API.
  *
- * `SpaceXAI` remains as a deprecated alias of this class.
+ * `Grok` is an alias of this class. `SpaceXAI` remains as a deprecated alias.
  */
 final class SpaceXSI
 {
@@ -65,12 +65,17 @@ final class SpaceXSI
 
     public readonly Account $account;
 
-    /** @param array<string, mixed> $opts */
+    /**
+     * Secret API key. Prefer `XAI_API_KEY` or `GROK_API_KEY`, where `XAI_API_KEY`
+     * is used when both are set. The `apiKey` option overrides both.
+     *
+     * @param array<string, mixed> $opts
+     */
     public function __construct(array $opts = [])
     {
         $apiKey = $opts['apiKey'] ?? Env::apiKey();
         if (! is_string($apiKey) || $apiKey === '') {
-            throw new \RuntimeException('SpaceXSI: apiKey is missing (set XAI_API_KEY or pass apiKey)');
+            throw new \RuntimeException('SpaceXSI: apiKey is missing (set XAI_API_KEY or GROK_API_KEY, or pass apiKey)');
         }
         Credentials::store($this, $apiKey);
         $base = is_string($opts['baseURL'] ?? null) ? $opts['baseURL'] : Transport::DEFAULT_BASE_URL;

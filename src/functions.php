@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace TiborSrc\XaiSdkPhp;
 
-const SDK_VERSION = '0.2.11.1';
+const SDK_VERSION = '0.2.12';
 const SDK_USER_AGENT = 'xai-sdk/' . SDK_VERSION . ' (php)';
 
 const ENCRYPTED_REASONING = 'reasoning.encrypted_content';
@@ -294,6 +294,9 @@ function is_list_array(mixed $value): bool
 {
     return is_array($value) && array_is_list($value);
 }
+
+/** An alias of `SpaceXSI`. */
+class_alias(SpaceXSI::class, Grok::class);
 
 /**
  * `SpaceXAI` is a deprecated alias of `SpaceXSI`. `new SpaceXAI()` and `instanceof SpaceXAI` keep working.

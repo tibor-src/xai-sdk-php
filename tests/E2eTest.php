@@ -22,5 +22,5 @@ it('creates a response against the live API', function () {
         ->and($response->usage->total_tokens)->toBeGreaterThan(0);
 })->skip(
     fn (): bool => Env::apiKey() === null,
-    'Set XAI_API_KEY to run this live test',
+    'Set XAI_API_KEY or GROK_API_KEY to run this live test',
 );

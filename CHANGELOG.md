@@ -2,6 +2,19 @@
 
 All notable changes to this PHP port of the SpaceXSI TypeScript SDK are documented here. Version numbers follow `@xai-official/sdk`. PHP-only subversions such as 0.2.11.1 keep that TypeScript version and add a fourth segment, as 0.2.1.1 did.
 
+## [0.2.12] - 2026-11-30
+
+### Added
+
+- `Grok` is a new named alias of the `SpaceXSI` client class, so `new Grok()`, `instanceof Grok`, and a `Grok` type hint all work. It is not deprecated.
+- The client reads the API key from `GROK_API_KEY` when `XAI_API_KEY` is not set or is empty. `XAI_API_KEY` is used when both are set, and the `apiKey` option still overrides both. The error for a missing key names both variables.
+
+### Changed
+
+- `SDK_VERSION` is `0.2.12`, matching `@xai-official/sdk` 0.2.12. The `user-agent` and `xai-sdk-version` request headers follow that version.
+
+The TypeScript release also adds ESM/CJS package smoke for the `Grok` export (`scripts/test-package.mjs`). PHP loads one Composer autoload; `class_alias` covers `Grok` the same way as `SpaceXAI`. That smoke script does not apply here.
+
 ## [0.2.11.1] - 2026-11-26
 
 ### Changed

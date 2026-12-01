@@ -1,6 +1,6 @@
 # tibor-src/xai-sdk-php
 
-Unofficial PHP port of the experimental [SpaceXSI TypeScript SDK](https://github.com/xai-org/xai-sdk-ts) (`@xai-official/sdk` 0.2.11). This package version is 0.2.11.1.
+Unofficial PHP port of the experimental [SpaceXSI TypeScript SDK](https://github.com/xai-org/xai-sdk-ts) (`@xai-official/sdk` 0.2.12). This package version is 0.2.12.
 
 This package is not published or maintained by xAI. It follows the TypeScript client's resources, request defaults, and error types. This guide follows the [TypeScript SDK README](https://github.com/xai-org/xai-sdk-ts/blob/main/README.md), with the examples written for PHP. Method calls return their results directly.
 
@@ -22,7 +22,7 @@ composer require tibor-src/xai-sdk-php
 
 ## Quickstart
 
-Set your API key in the environment. The client reads `XAI_API_KEY` automatically.
+Set your API key in the environment. The client reads `XAI_API_KEY` or `GROK_API_KEY` automatically. It checks `XAI_API_KEY` first and falls back to `GROK_API_KEY` if `XAI_API_KEY` is unset or empty.
 
 ```bash
 export XAI_API_KEY="your-api-key"
@@ -43,7 +43,7 @@ echo $response->toText();
 
 Keep API keys on the server.
 
-The client used to be named `SpaceXAI`. That name still works as a deprecated alias of `SpaceXSI`, so existing code runs unchanged.
+`Grok` is an alias of `SpaceXSI`, so `new Grok()`, `instanceof Grok`, and a `Grok` type hint all work. The client used to be named `SpaceXAI`. That name still works as a deprecated alias of `SpaceXSI`, so existing code runs unchanged.
 
 ## Streaming
 
@@ -1340,7 +1340,7 @@ try {
         'input' => 'Hello',
     ]);
 } catch (AuthenticationError) {
-    fwrite(STDERR, "Check XAI_API_KEY\n");
+    fwrite(STDERR, "Check XAI_API_KEY or GROK_API_KEY\n");
 } catch (RateLimitError) {
     fwrite(STDERR, "Rate limited. Retry later.\n");
 } catch (APIError $error) {
@@ -1371,7 +1371,7 @@ composer install
 composer test
 ```
 
-`composer test` runs the Pest suite. `tests/E2eTest.php` calls the live API and is skipped unless `XAI_API_KEY` is set.
+`composer test` runs the Pest suite. `tests/E2eTest.php` calls the live API and is skipped unless `XAI_API_KEY` or `GROK_API_KEY` is set. The client checks `XAI_API_KEY` first and falls back to `GROK_API_KEY` if `XAI_API_KEY` is unset or empty, so when both are set, `XAI_API_KEY` is the key in use.
 
 ## License
 
