@@ -1,5 +1,7 @@
 # tibor-src/xai-sdk-php
 
+> **Succeeded by [`tibor-src/grok-sdk-php`](https://github.com/tibor-src/grok-sdk-php).** Install with `composer require tibor-src/grok-sdk-php`. Packagist: [tibor-src/grok-sdk-php](https://packagist.org/packages/tibor-src/grok-sdk-php). Mapping: [UPGRADE.md](https://github.com/tibor-src/grok-sdk-php/blob/v0.2.13/UPGRADE.md).
+
 Unofficial PHP port of the experimental [SpaceXSI TypeScript SDK](https://github.com/xai-org/xai-sdk-ts) (`@grok/sdk` 0.2.13, also published as `@xai-official/sdk`). This package version is 0.2.13.
 
 This package is not published or maintained by xAI. It follows the TypeScript client's resources, request defaults, and error types. This guide follows the [TypeScript SDK README](https://github.com/xai-org/xai-sdk-ts/blob/main/README.md), with the examples written for PHP. Method calls return their results directly.
