@@ -1,6 +1,6 @@
 # tibor-src/xai-sdk-php
 
-Unofficial PHP port of the experimental [SpaceXSI TypeScript SDK](https://github.com/xai-org/xai-sdk-ts) (`@xai-official/sdk` 0.2.12). This package version is 0.2.12.
+Unofficial PHP port of the experimental [SpaceXSI TypeScript SDK](https://github.com/xai-org/xai-sdk-ts) (`@grok/sdk` 0.2.13, also published as `@xai-official/sdk`). This package version is 0.2.13.
 
 This package is not published or maintained by xAI. It follows the TypeScript client's resources, request defaults, and error types. This guide follows the [TypeScript SDK README](https://github.com/xai-org/xai-sdk-ts/blob/main/README.md), with the examples written for PHP. Method calls return their results directly.
 
@@ -29,9 +29,9 @@ export XAI_API_KEY="your-api-key"
 ```
 
 ```php
-use TiborSrc\XaiSdkPhp\SpaceXSI;
+use TiborSrc\XaiSdkPhp\Grok;
 
-$client = new SpaceXSI();
+$client = new Grok();
 
 $response = $client->responses->create([
     'model' => 'grok-4.7',
@@ -43,7 +43,7 @@ echo $response->toText();
 
 Keep API keys on the server.
 
-`Grok` is an alias of `SpaceXSI`, so `new Grok()`, `instanceof Grok`, and a `Grok` type hint all work. The client used to be named `SpaceXAI`. That name still works as a deprecated alias of `SpaceXSI`, so existing code runs unchanged.
+`SpaceXSI` and the deprecated `SpaceXAI` are aliases of the same `Grok` client class, so existing code runs unchanged.
 
 ## Streaming
 
@@ -119,9 +119,9 @@ If you stop consuming a stream early, call `$stream->close()` to cancel its resp
 Responses are stored only when you opt in. Use `toInput()` to carry the model output, including encrypted reasoning content, into the next turn. Reuse one `prompt_cache_key` across the conversation to improve prompt cache routing:
 
 ```php
-use TiborSrc\XaiSdkPhp\SpaceXSI;
+use TiborSrc\XaiSdkPhp\Grok;
 
-$client = new SpaceXSI();
+$client = new Grok();
 $promptCacheKey = 'conversation:' . sprintf(
     '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
     random_int(0, 0xffff),
@@ -381,11 +381,11 @@ foreach ($stream as $event) {
 Describe functions with JSON Schema, run the requested function in your application, then return its output to the model. A request can include up to 1000 tools:
 
 ```php
-use TiborSrc\XaiSdkPhp\SpaceXSI;
+use TiborSrc\XaiSdkPhp\Grok;
 
 use function TiborSrc\XaiSdkPhp\isFunctionCall;
 
-$client = new SpaceXSI();
+$client = new Grok();
 $prompt = 'What is the weather in San Francisco?';
 $input = [['role' => 'user', 'content' => $prompt]];
 $getWeatherTool = [
@@ -454,9 +454,9 @@ Treat function names and arguments as untrusted input. Only dispatch functions y
 To let the model call tools until it has an answer, run a loop. Stream a turn, run each function call as soon as it finishes streaming, then send the outputs back along with the model's output. Stop when a turn makes no function calls, and cap the number of turns so a model that keeps calling tools cannot loop forever. This reuses `$getWeatherTool` and `$getWeather` from the example above:
 
 ```php
-use TiborSrc\XaiSdkPhp\SpaceXSI;
+use TiborSrc\XaiSdkPhp\Grok;
 
-$client = new SpaceXSI();
+$client = new Grok();
 $tools = [$getWeatherTool];
 $handlers = [
     'get_weather' => $getWeather,
@@ -517,9 +517,9 @@ The `$handlers` map is the list of functions the model may call. `$runTool` retu
 With the `shell` tool, the model writes shell commands and your application runs them. Use it for agents that work on your machine, such as exploring a repository, running tests, or checking disk space. Each call arrives through the `client_tool_call` listener as a `shell_call`, with the commands in `action.commands`. The model writes these commands, so run them in a sandbox or container, or check each one before running it:
 
 ```php
-use TiborSrc\XaiSdkPhp\SpaceXSI;
+use TiborSrc\XaiSdkPhp\Grok;
 
-$client = new SpaceXSI();
+$client = new Grok();
 
 $stream = $client->responses->create([
     'model' => 'grok-4.7',
@@ -585,11 +585,11 @@ Live search has been removed. `search_parameters` on `responses->create()` fails
 Add the web search tool when a prompt needs current information:
 
 ```php
-use TiborSrc\XaiSdkPhp\SpaceXSI;
+use TiborSrc\XaiSdkPhp\Grok;
 
 use function TiborSrc\XaiSdkPhp\webSearch;
 
-$client = new SpaceXSI();
+$client = new Grok();
 
 $response = $client->responses->create([
     'model' => 'grok-4.7',
@@ -682,12 +682,12 @@ The server must use the Streaming HTTP or SSE transport. Limit the model to some
 Add the image generation tool to let the model create or edit images as one step of a response. Each image arrives as an `image_generation_call` output item whose `result` holds base64 image data:
 
 ```php
-use TiborSrc\XaiSdkPhp\SpaceXSI;
+use TiborSrc\XaiSdkPhp\Grok;
 
 use function TiborSrc\XaiSdkPhp\imageGeneration;
 use function TiborSrc\XaiSdkPhp\isImageGenerationCall;
 
-$client = new SpaceXSI();
+$client = new Grok();
 
 $response = $client->responses->create([
     'model' => 'grok-4.7',
@@ -1290,7 +1290,7 @@ This works for `files->list()`, `batches->list()`, `batches->results()`, `batche
 Configure defaults on the client:
 
 ```php
-$client = new SpaceXSI([
+$client = new Grok([
     'timeout' => 60_000,
     'idleTimeout' => 30_000,
     'maxRetries' => 2,
@@ -1347,6 +1347,8 @@ try {
     fwrite(STDERR, "{$error->status} {$error->code} {$error->param} {$error->requestId} {$error->getMessage()}\n");
 }
 ```
+
+The client checks `XAI_API_KEY` first and falls back to `GROK_API_KEY` if `XAI_API_KEY` is unset or empty, so when both are set, `XAI_API_KEY` is the key in use.
 
 The SDK includes `APIConnectionError`, `APIProtocolError`, `APIStatusError`, `AbortError`, `AuthenticationError`, `NotFoundError`, `OverloadedError`, `PermissionDeniedError`, `RateLimitError`, and `TimeoutError`. `APIError::is()` reports whether a value is one of these errors.
 

@@ -1,6 +1,15 @@
 # Changelog
 
-All notable changes to this PHP port of the SpaceXSI TypeScript SDK are documented here. Version numbers follow `@xai-official/sdk`. PHP-only subversions such as 0.2.11.1 keep that TypeScript version and add a fourth segment, as 0.2.1.1 did.
+All notable changes to this PHP port of the SpaceXSI TypeScript SDK are documented here. Version numbers follow `@grok/sdk` (also published as `@xai-official/sdk`). PHP-only subversions such as 0.2.11.1 keep that TypeScript version and add a fourth segment, as 0.2.1.1 did.
+
+## [0.2.13] - 2026-12-01
+
+### Changed
+
+- README examples now use the `Grok` client. `SpaceXSI` and the deprecated `SpaceXAI` remain aliases of the same class.
+- `SDK_VERSION` is `0.2.13`, matching `@grok/sdk` 0.2.13. The `user-agent` and `xai-sdk-version` request headers follow that version.
+
+The TypeScript release also makes `@grok/sdk` the main npm package name and keeps `@xai-official/sdk` as a mirror with the same build and version (`package.json`, `scripts/prepare.mjs`, `scripts/rename-artifact.mjs`). This port has one Composer package, `tibor-src/xai-sdk-php`, so those publish scripts do not apply here.
 
 ## [0.2.12] - 2026-11-30
 

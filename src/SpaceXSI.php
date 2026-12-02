@@ -18,7 +18,7 @@ use TiborSrc\XaiSdkPhp\Resources\VoiceResource;
 /**
  * Client for the SpaceXSI API.
  *
- * `Grok` is an alias of this class. `SpaceXAI` remains as a deprecated alias.
+ * The README uses `Grok`, an alias of this class. `SpaceXAI` remains as a deprecated alias.
  */
 final class SpaceXSI
 {

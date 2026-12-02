@@ -58,8 +58,8 @@ it('defaults store to false and streams a create that omits stream', function ()
     expect($captured->requests[0]->json()['include'])->toBe(['reasoning.encrypted_content']);
     expect($captured->requests[0]->json()['stream'])->toBeTrue();
     expect($captured->requests[0]->headers->get('accept'))->toBe('text/event-stream');
-    expect($captured->requests[0]->headers->get('user-agent'))->toBe('xai-sdk/0.2.12 (php)');
-    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.12');
+    expect($captured->requests[0]->headers->get('user-agent'))->toBe('xai-sdk/0.2.13 (php)');
+    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.13');
     expect($captured->requests[0]->headers->get('authorization'))->toBe('Bearer k');
 });
 
@@ -119,7 +119,7 @@ it('keeps a caller user agent and overwrites sdk attribution', function () {
     ]);
 
     expect($captured->requests[0]->headers->get('user-agent'))->toBe('curl/8');
-    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.12');
+    expect($captured->requests[0]->headers->get('xai-sdk-version'))->toBe('php/0.2.13');
     expect($captured->requests[0]->headers->get('xai-sdk-language'))->toBe('php/' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION);
 });
 
@@ -929,6 +929,11 @@ it('lists the realtime voice model ids added in 0.2.4', function () {
         'grok-voice-think-fast-2.0',
     ]);
     expect(\TiborSrc\XaiSdkPhp\KNOWN_TRANSCRIPTION_MODEL_IDS)->toContain('grok-voice-transcribe-1.0');
+});
+
+it('reports SDK_VERSION 0.2.13', function () {
+    expect(\TiborSrc\XaiSdkPhp\SDK_VERSION)->toBe('0.2.13');
+    expect(\TiborSrc\XaiSdkPhp\SDK_USER_AGENT)->toBe('xai-sdk/0.2.13 (php)');
 });
 
 it('keeps Grok as an alias of SpaceXSI', function () {
